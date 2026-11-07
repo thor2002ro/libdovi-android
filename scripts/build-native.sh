@@ -59,7 +59,7 @@ done
 
 export CARGO_TARGET_DIR="$source_root/target"
 export CARGO_PROFILE_RELEASE_DEPLOY_OPT_LEVEL=3
-export CARGO_PROFILE_RELEASE_DEPLOY_LTO=thin
+export CARGO_PROFILE_RELEASE_DEPLOY_LTO=fat
 export CARGO_PROFILE_RELEASE_DEPLOY_CODEGEN_UNITS=1
 export CARGO_PROFILE_RELEASE_DEPLOY_PANIC=abort
 for android_abi in armeabi-v7a arm64-v8a x86 x86_64; do
@@ -100,7 +100,7 @@ for android_abi in armeabi-v7a arm64-v8a x86 x86_64; do
 
     native_root="$output_root/$android_abi"
     mkdir -p "$native_root/include" "$native_root/lib/pkgconfig"
-    native_compile_flags=(-O3 -flto=thin)
+    native_compile_flags=(-O3 -flto=full)
     if [ "$android_abi" = armeabi-v7a ]; then
         native_compile_flags+=("-mfpu=neon")
         native_compile_flags+=("-mthumb")
@@ -126,6 +126,9 @@ for android_abi in armeabi-v7a arm64-v8a x86 x86_64; do
         -Wl,--exclude-libs,ALL \
         -llog -ldl -lm -latomic \
         -o "$native_root/libjellyfin_dovi.so"
+
+    "$ndk_root/toolchains/llvm/prebuilt/$host_tag/bin/llvm-strip" \
+        --strip-unneeded "$native_root/libjellyfin_dovi.so"
 
     cp "$native_source_root/include/dovi.h" "$native_root/include/dovi.h"
 

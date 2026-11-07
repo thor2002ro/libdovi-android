@@ -1,5 +1,5 @@
 plugins {
-    id("com.android.library") version "9.4.1" apply false
+    id("com.android.library") version "9.5.1" apply false
 }
 
 group = "io.github.thor2002ro"

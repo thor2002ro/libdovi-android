@@ -426,7 +426,7 @@ dovi_status validate_target(
 		return input.profile == 7 || input.profile == 8
 			? DOVI_OK : DOVI_UNSUPPORTED_PROFILE;
 	case DOVI_TARGET_PROFILE_8_1:
-		if (!pq) return DOVI_REENCODE_REQUIRED;
+		if (!pq && input.profile != 5) return DOVI_REENCODE_REQUIRED;
 		return input.profile == 5 || input.profile == 7 || input.profile == 8
 			? DOVI_OK : DOVI_UNSUPPORTED_PROFILE;
 	case DOVI_TARGET_PROFILE_8_1_PRESERVE_MAPPING:
@@ -446,7 +446,7 @@ dovi_status validate_target(
 	}
 }
 
-dovi_status convert_rpu(DoviRpuOpaque* rpu, uint32_t target) {
+dovi_status convert_rpu(DoviRpuOpaque* rpu, uint32_t target, uint8_t profile) {
 	switch (target) {
 	case DOVI_TARGET_LOSSLESS_REWRITE:
 		return DOVI_OK;
@@ -454,7 +454,7 @@ dovi_status convert_rpu(DoviRpuOpaque* rpu, uint32_t target) {
 		return dovi_convert_rpu_with_mode(rpu, 1) == 0
 			? DOVI_OK : DOVI_RPU_CONVERT_FAILED;
 	case DOVI_TARGET_PROFILE_8_1:
-		return dovi_convert_rpu_with_mode(rpu, 2) == 0
+		return dovi_convert_rpu_with_mode(rpu, profile == 5 ? 3 : 2) == 0
 			? DOVI_OK : DOVI_RPU_CONVERT_FAILED;
 	case DOVI_TARGET_PROFILE_8_1_PRESERVE_MAPPING:
 		return dovi_convert_rpu_to_p81_preserve_mapping(rpu) == 0
@@ -490,9 +490,10 @@ dovi_status apply_repairs(DoviRpuOpaque* rpu, uint32_t flags) {
 dovi_status transform_rpu(
 	DoviRpuOpaque* rpu,
 	const dovi_transform_request& request,
+	uint8_t profile,
 	std::vector<uint8_t>* output
 ) {
-	auto status = convert_rpu(rpu, request.target);
+	auto status = convert_rpu(rpu, request.target, profile);
 	if (status != DOVI_OK) return status;
 	status = apply_repairs(rpu, request.repair_flags);
 	if (status != DOVI_OK) return status;
@@ -637,7 +638,7 @@ dovi_status build_transformed_sample(
 	if (sample.supplemental_rpu_size > 0 && source_base) {
 		info->dropped_dovi_nal_count++;
 	} else if (sample.supplemental_rpu_size > 0) {
-		auto status = transform_rpu(inspection.supplemental_rpu, request, &supplemental);
+		auto status = transform_rpu(inspection.supplemental_rpu, request, inspection.rpu.profile, &supplemental);
 		if (status != DOVI_OK) return status;
 		info->converted_rpu_count++;
 	}
@@ -665,7 +666,7 @@ dovi_status build_transformed_sample(
 
 		if (type == 62) {
 			std::vector<uint8_t> converted;
-			auto status = transform_rpu(inspection.unit_rpus[unit_index], request, &converted);
+			auto status = transform_rpu(inspection.unit_rpus[unit_index], request, inspection.rpu.profile, &converted);
 			if (status != DOVI_OK) return status;
 			OutputUnit unit;
 			unit.prefix = input_unit.prefix;

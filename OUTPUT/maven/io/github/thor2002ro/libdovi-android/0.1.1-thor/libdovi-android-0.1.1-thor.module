@@ -10,7 +10,7 @@
   },
   "createdBy": {
     "gradle": {
-      "version": "9.8.2"
+      "version": "9.9.1"
     }
   },
   "variants": [
@@ -35,11 +35,11 @@
         {
           "name": "libdovi-android-0.1.1-thor.aar",
           "url": "libdovi-android-0.1.1-thor.aar",
-          "size": 1146435,
-          "sha512": "242b7d5cdbc3576636d88b39765116d5ee03f55f8223bfd30d91878d932bda81b179a951aba83ee9a6796c942b89bbbc51d02bf159a06701e803a8c6cb7f5b10",
-          "sha256": "217316d2ac0761c7802ac060ea76872aeab2bbc2db3b4420a6998d9c77aab024",
-          "sha1": "530df4286fe49f0e4c19b322045a9da030d5645b",
-          "md5": "c56c4b7a8abfbe1297486d1abac643f0"
+          "size": 1153850,
+          "sha512": "897f3301f679c5c4dc74e4e71a9f2f092dd31d0fe055eece9a640d2ebe0f85db5094b82d20f1b3f80ca4544ab279731eed11ae421da1fabc5a8bbc60009a4214",
+          "sha256": "a0e632b899a429d6f71ea3f05edb9bb6045c2ba5784ff4db56903c96dc00eb85",
+          "sha1": "6778411f1d7887231225268718b497f40e310cb4",
+          "md5": "67967d291b00e7ad5f296c54a70d9721"
         }
       ]
     },
@@ -64,11 +64,11 @@
         {
           "name": "libdovi-android-0.1.1-thor.aar",
           "url": "libdovi-android-0.1.1-thor.aar",
-          "size": 1146435,
-          "sha512": "242b7d5cdbc3576636d88b39765116d5ee03f55f8223bfd30d91878d932bda81b179a951aba83ee9a6796c942b89bbbc51d02bf159a06701e803a8c6cb7f5b10",
-          "sha256": "217316d2ac0761c7802ac060ea76872aeab2bbc2db3b4420a6998d9c77aab024",
-          "sha1": "530df4286fe49f0e4c19b322045a9da030d5645b",
-          "md5": "c56c4b7a8abfbe1297486d1abac643f0"
+          "size": 1153850,
+          "sha512": "897f3301f679c5c4dc74e4e71a9f2f092dd31d0fe055eece9a640d2ebe0f85db5094b82d20f1b3f80ca4544ab279731eed11ae421da1fabc5a8bbc60009a4214",
+          "sha256": "a0e632b899a429d6f71ea3f05edb9bb6045c2ba5784ff4db56903c96dc00eb85",
+          "sha1": "6778411f1d7887231225268718b497f40e310cb4",
+          "md5": "67967d291b00e7ad5f296c54a70d9721"
         }
       ]
     }

@@ -51,6 +51,7 @@ typedef enum dovi_target {
 	DOVI_TARGET_PROFILE_8_1_PRESERVE_MAPPING = 3,
 	DOVI_TARGET_PROFILE_8_4 = 4,
 	DOVI_TARGET_SOURCE_BASE_PRESENTATION = 5,
+	DOVI_TARGET_HDR10 = 6,
 } dovi_target;
 
 typedef enum dovi_repair_flags {
@@ -89,6 +90,7 @@ typedef enum dovi_capability_flags {
 	DOVI_CAP_AV1_T35 = 1ull << 12,
 	DOVI_CAP_MPV_STATE = 1ull << 13,
 	DOVI_CAP_MPV_TRANSFORM_OBSERVATION = 1ull << 14,
+	DOVI_CAP_HDR10 = 1ull << 15,
 } dovi_capability_flags;
 
 typedef enum dovi_inspection_flags {

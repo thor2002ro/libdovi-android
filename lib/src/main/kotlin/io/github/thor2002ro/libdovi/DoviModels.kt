@@ -28,6 +28,7 @@ enum class DoviTarget {
 	PROFILE_8_1_PRESERVE_MAPPING,
 	PROFILE_8_4,
 	SOURCE_BASE_PRESENTATION,
+	HDR10,
 }
 
 /** An optional metadata repair applied after conversion. */
@@ -55,6 +56,7 @@ enum class DoviCapability {
 	AV1_T35,
 	MPV_STATE,
 	MPV_TRANSFORM_OBSERVATION,
+	HDR10,
 }
 
 /** A fixed-width status defined by the stable C ABI. */
@@ -138,7 +140,7 @@ class DoviTransformRequest(
 			DoviRepair.ADD_CMV40_SAFE_DEFAULTS !in this.repairs ||
 				DoviRepair.REMOVE_CMV40 !in this.repairs,
 		) { "CM v4.0 metadata cannot be added and removed in one request" }
-		require(target != DoviTarget.SOURCE_BASE_PRESENTATION || this.repairs.isEmpty()) {
+		require((target != DoviTarget.SOURCE_BASE_PRESENTATION && target != DoviTarget.HDR10) || this.repairs.isEmpty()) {
 			"Source-base output cannot apply RPU repairs"
 		}
 	}

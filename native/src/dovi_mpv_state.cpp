@@ -28,7 +28,7 @@ std::atomic<uint64_t> observed_generation{0};
 
 dovi_status validate_request(const dovi_transform_request* request) {
 	if (request->struct_size != sizeof(dovi_transform_request) ||
-		request->target > DOVI_TARGET_SOURCE_BASE_PRESENTATION ||
+		request->target > DOVI_TARGET_HDR10 ||
 		(request->repair_flags & ~kKnownRepairFlags) != 0 || request->reserved != 0) {
 		return DOVI_INVALID_ARGUMENT;
 	}
@@ -36,7 +36,7 @@ dovi_status validate_request(const dovi_transform_request* request) {
 		(request->repair_flags & DOVI_REPAIR_REMOVE_CMV40) != 0) {
 		return DOVI_INVALID_ARGUMENT;
 	}
-	if (request->target == DOVI_TARGET_SOURCE_BASE_PRESENTATION &&
+	if ((request->target == DOVI_TARGET_SOURCE_BASE_PRESENTATION || request->target == DOVI_TARGET_HDR10) &&
 		request->repair_flags != DOVI_REPAIR_NONE) {
 		return DOVI_INVALID_ARGUMENT;
 	}

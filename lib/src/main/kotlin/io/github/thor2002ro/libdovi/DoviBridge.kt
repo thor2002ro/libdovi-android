@@ -346,6 +346,7 @@ object DoviBridge {
 			DoviTarget.PROFILE_8_1_PRESERVE_MAPPING -> 3
 			DoviTarget.PROFILE_8_4 -> 4
 			DoviTarget.SOURCE_BASE_PRESENTATION -> 5
+			DoviTarget.HDR10 -> 6
 		}
 
 		private fun repairsToNative(values: Set<DoviRepair>): Int = values.fold(0) { flags, repair ->
@@ -385,6 +386,7 @@ object DoviBridge {
 				if (flags and (1L shl 5) != 0L) add(DoviCapability.PROFILE_8_1_PRESERVE_MAPPING)
 				if (flags and (1L shl 6) != 0L) add(DoviCapability.PROFILE_8_4)
 				if (flags and (1L shl 7) != 0L) add(DoviCapability.SOURCE_BASE_PRESENTATION)
+				if (flags and (1L shl 15) != 0L) add(DoviCapability.HDR10)
 				if (flags and (1L shl 8) != 0L) add(DoviCapability.REPAIR_REMOVE_MAPPING)
 				if (flags and (1L shl 9) != 0L) add(DoviCapability.REPAIR_ZERO_ACTIVE_AREA)
 				if (flags and (1L shl 10) != 0L) add(DoviCapability.REPAIR_ADD_CMV40_SAFE_DEFAULTS)
@@ -423,7 +425,7 @@ object DoviBridge {
 		private const val TRANSFORM_FIELD_COUNT = 6
 		private const val MAX_OUTPUT_ATTEMPTS = 4
 		private const val KNOWN_REPAIR_FLAGS = (1 shl 4) - 1
-		private const val KNOWN_CAPABILITY_FLAGS = (1L shl 15) - 1L
+		private const val KNOWN_CAPABILITY_FLAGS = (1L shl 16) - 1L
 	}
 
 	private external fun nativeAbiVersion(): Int

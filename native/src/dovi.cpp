@@ -33,7 +33,8 @@ constexpr uint64_t kCapabilities =
 	DOVI_CAP_REPAIR_REMOVE_CMV40 |
 	DOVI_CAP_AV1_T35 |
 	DOVI_CAP_MPV_STATE |
-	DOVI_CAP_MPV_TRANSFORM_OBSERVATION;
+	DOVI_CAP_MPV_TRANSFORM_OBSERVATION |
+	DOVI_CAP_HDR10;
 
 static_assert(DOVI_TARGET_MEL == 1);
 static_assert(DOVI_TARGET_PROFILE_8_1 == 2);
@@ -127,7 +128,7 @@ dovi_status validate_sample(const dovi_sample* sample) {
 
 dovi_status validate_request(const dovi_transform_request* request) {
 	if (request == nullptr || request->struct_size != sizeof(dovi_transform_request) ||
-		request->target > DOVI_TARGET_SOURCE_BASE_PRESENTATION ||
+		request->target > DOVI_TARGET_HDR10 ||
 		(request->repair_flags & ~kKnownRepairFlags) != 0 || request->reserved != 0) {
 		return DOVI_INVALID_ARGUMENT;
 	}
@@ -135,7 +136,7 @@ dovi_status validate_request(const dovi_transform_request* request) {
 		(request->repair_flags & DOVI_REPAIR_REMOVE_CMV40) != 0) {
 		return DOVI_INVALID_ARGUMENT;
 	}
-	if (request->target == DOVI_TARGET_SOURCE_BASE_PRESENTATION &&
+	if ((request->target == DOVI_TARGET_SOURCE_BASE_PRESENTATION || request->target == DOVI_TARGET_HDR10) &&
 		request->repair_flags != DOVI_REPAIR_NONE) {
 		return DOVI_INVALID_ARGUMENT;
 	}
@@ -435,6 +436,8 @@ dovi_status validate_target(
 	case DOVI_TARGET_PROFILE_8_4:
 		if (!hlg) return DOVI_REENCODE_REQUIRED;
 		return input.profile == 8 ? DOVI_OK : DOVI_REENCODE_REQUIRED;
+	case DOVI_TARGET_HDR10:
+		return pq && input.profile != 5 ? DOVI_OK : DOVI_REENCODE_REQUIRED;
 	case DOVI_TARGET_SOURCE_BASE_PRESENTATION:
 		return sample.source_base_presentation == DOVI_PRESENTATION_UNKNOWN || input.profile == 5
 			? DOVI_REENCODE_REQUIRED : DOVI_OK;
@@ -521,6 +524,8 @@ uint32_t output_presentation(
 		return DOVI_PRESENTATION_PROFILE_8_1;
 	case DOVI_TARGET_PROFILE_8_4:
 		return DOVI_PRESENTATION_PROFILE_8_4;
+	case DOVI_TARGET_HDR10:
+		return DOVI_PRESENTATION_HDR10;
 	case DOVI_TARGET_SOURCE_BASE_PRESENTATION:
 		return sample.source_base_presentation;
 	default:
@@ -543,6 +548,75 @@ dovi_status add_output_unit(BuiltSample* output, OutputUnit unit) {
 	return DOVI_OK;
 }
 
+bool read_sei_value(const std::vector<uint8_t>& rbsp, size_t end, size_t* cursor, size_t* value) {
+	*value = 0;
+	while (*cursor < end) {
+		const auto byte = rbsp[(*cursor)++];
+		if (*value > std::numeric_limits<size_t>::max() - byte) return false;
+		*value += byte;
+		if (byte != 0xff) return true;
+	}
+	return false;
+}
+
+dovi_status strip_hdr10_plus_sei(const NalUnit& input, OutputUnit* output, bool* drop) {
+	std::vector<uint8_t> rbsp;
+	rbsp.reserve(input.bytes_size - 2);
+	unsigned zeros = 0;
+	for (size_t index = 2; index < input.bytes_size; index++) {
+		const auto byte = input.bytes[index];
+		if (zeros == 2 && byte == 3) {
+			zeros = 0;
+			continue;
+		}
+		rbsp.push_back(byte);
+		zeros = byte == 0 ? zeros + 1 : 0;
+	}
+
+	while (!rbsp.empty() && rbsp.back() == 0) rbsp.pop_back();
+	if (rbsp.empty() || rbsp.back() != 0x80) return DOVI_UNSUPPORTED_FRAMING;
+	const size_t end = rbsp.size() - 1;
+	std::vector<uint8_t> kept;
+	bool removed = false;
+	for (size_t cursor = 0; cursor < end;) {
+		const size_t start = cursor;
+		size_t type = 0;
+		size_t size = 0;
+		if (!read_sei_value(rbsp, end, &cursor, &type) ||
+			!read_sei_value(rbsp, end, &cursor, &size) || size > end - cursor) {
+			return DOVI_UNSUPPORTED_FRAMING;
+		}
+		// ITU-T T.35 registration for SMPTE ST 2094-40 dynamic HDR metadata.
+		constexpr uint8_t hdr10_plus[]{0xb5, 0x00, 0x3c, 0x00, 0x01, 0x04};
+		const bool is_hdr10_plus = type == 4 && size > sizeof(hdr10_plus) &&
+			std::memcmp(rbsp.data() + cursor, hdr10_plus, sizeof(hdr10_plus)) == 0;
+		cursor += size;
+		if (is_hdr10_plus) {
+			removed = true;
+		} else {
+			kept.insert(kept.end(), rbsp.data() + start, rbsp.data() + cursor);
+		}
+	}
+
+	if (!removed) return DOVI_OK;
+	if (kept.empty()) {
+		*drop = true;
+		return DOVI_OK;
+	}
+	kept.push_back(0x80);
+	output->owned_bytes.assign(input.bytes, input.bytes + 2);
+	zeros = 0;
+	for (const auto byte : kept) {
+		if (zeros == 2 && byte <= 3) {
+			output->owned_bytes.push_back(3);
+			zeros = 0;
+		}
+		output->owned_bytes.push_back(byte);
+		zeros = byte == 0 ? zeros + 1 : 0;
+	}
+	return DOVI_OK;
+}
+
 dovi_status build_transformed_sample(
 	const dovi_sample& sample,
 	const dovi_transform_request& request,
@@ -550,7 +624,8 @@ dovi_status build_transformed_sample(
 	BuiltSample* output,
 	dovi_transform_info* info
 ) {
-	const bool source_base = request.target == DOVI_TARGET_SOURCE_BASE_PRESENTATION;
+	const bool plain_hdr10 = request.target == DOVI_TARGET_HDR10;
+	const bool source_base = request.target == DOVI_TARGET_SOURCE_BASE_PRESENTATION || plain_hdr10;
 	const bool drops_enhancement_data =
 		request.target == DOVI_TARGET_MEL ||
 		request.target == DOVI_TARGET_PROFILE_8_1 ||
@@ -605,6 +680,12 @@ dovi_status build_transformed_sample(
 			unit.prefix_size = input_unit.prefix_size;
 			unit.source_bytes = input_unit.bytes;
 			unit.source_size = input_unit.bytes_size;
+			if (plain_hdr10 && (type == 39 || type == 40)) {
+				bool drop = false;
+				const auto status = strip_hdr10_plus_sei(input_unit, &unit, &drop);
+				if (status != DOVI_OK) return status;
+				if (drop) continue;
+			}
 			auto status = add_output_unit(output, std::move(unit));
 			if (status != DOVI_OK) return status;
 			info->preserved_nal_count++;

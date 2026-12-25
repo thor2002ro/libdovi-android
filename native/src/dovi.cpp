@@ -457,7 +457,7 @@ dovi_status convert_rpu(DoviRpuOpaque* rpu, uint32_t target, uint8_t profile) {
 		return dovi_convert_rpu_with_mode(rpu, profile == 5 ? 3 : 2) == 0
 			? DOVI_OK : DOVI_RPU_CONVERT_FAILED;
 	case DOVI_TARGET_PROFILE_8_1_PRESERVE_MAPPING:
-		return dovi_convert_rpu_to_p81_preserve_mapping(rpu) == 0
+		return dovi_convert_rpu_with_mode(rpu, 5) == 0
 			? DOVI_OK : DOVI_RPU_CONVERT_FAILED;
 	case DOVI_TARGET_PROFILE_8_4:
 		return dovi_convert_rpu_with_mode(rpu, 4) == 0

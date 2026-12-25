@@ -25,7 +25,6 @@ int32_t dovi_rpu_has_mapping(const DoviRpuOpaque* rpu);
 int32_t dovi_rpu_has_cmv40_metadata(const DoviRpuOpaque* rpu);
 
 int32_t dovi_convert_rpu_with_mode(DoviRpuOpaque* rpu, uint8_t mode);
-int32_t dovi_convert_rpu_to_p81_preserve_mapping(DoviRpuOpaque* rpu);
 int32_t dovi_rpu_remove_mapping(DoviRpuOpaque* rpu);
 int32_t dovi_rpu_set_active_area_offsets(
 	DoviRpuOpaque* rpu,

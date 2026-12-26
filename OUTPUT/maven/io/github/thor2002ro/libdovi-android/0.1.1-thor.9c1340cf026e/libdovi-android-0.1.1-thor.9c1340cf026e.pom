@@ -9,7 +9,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>io.github.thor2002ro</groupId>
   <artifactId>libdovi-android</artifactId>
-  <version>0.1.1-thor</version>
+  <version>0.1.1-thor.9c1340cf026e</version>
   <packaging>aar</packaging>
   <dependencies>
     <dependency>

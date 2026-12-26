@@ -3,12 +3,11 @@
   <groupId>io.github.thor2002ro</groupId>
   <artifactId>libdovi-android</artifactId>
   <versioning>
-    <latest>0.1.1-thor</latest>
-    <release>0.1.1-thor</release>
+    <latest>0.1.1-thor.9c1340cf026e</latest>
+    <release>0.1.1-thor.9c1340cf026e</release>
     <versions>
-      <version>0.1.0-SNAPSHOT</version>
-      <version>0.1.1-thor</version>
+      <version>0.1.1-thor.9c1340cf026e</version>
     </versions>
-    <lastUpdated>20261126070155</lastUpdated>
+    <lastUpdated>20261226194536</lastUpdated>
   </versioning>
 </metadata>

@@ -4,6 +4,6 @@ includedir=${prefix}/include
 
 Name: jellyfin-dovi
 Description: Jellyfin Dolby Vision RPU conversion bridge
-Version: 0.1.1-thor
+Version: 0.1.1-thor.9c1340cf026e
 Libs: -L${libdir} -ljellyfin_dovi
 Cflags: -I${includedir}

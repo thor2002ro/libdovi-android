@@ -3,14 +3,14 @@
   "component": {
     "group": "io.github.thor2002ro",
     "module": "libdovi-android",
-    "version": "0.1.1-thor",
+    "version": "0.1.1-thor.9c1340cf026e",
     "attributes": {
       "org.gradle.status": "release"
     }
   },
   "createdBy": {
     "gradle": {
-      "version": "9.9.1"
+      "version": "9.9.4"
     }
   },
   "variants": [
@@ -33,13 +33,13 @@
       ],
       "files": [
         {
-          "name": "libdovi-android-0.1.1-thor.aar",
-          "url": "libdovi-android-0.1.1-thor.aar",
-          "size": 1153850,
-          "sha512": "897f3301f679c5c4dc74e4e71a9f2f092dd31d0fe055eece9a640d2ebe0f85db5094b82d20f1b3f80ca4544ab279731eed11ae421da1fabc5a8bbc60009a4214",
-          "sha256": "a0e632b899a429d6f71ea3f05edb9bb6045c2ba5784ff4db56903c96dc00eb85",
-          "sha1": "6778411f1d7887231225268718b497f40e310cb4",
-          "md5": "67967d291b00e7ad5f296c54a70d9721"
+          "name": "libdovi-android-0.1.1-thor.9c1340cf026e.aar",
+          "url": "libdovi-android-0.1.1-thor.9c1340cf026e.aar",
+          "size": 1149781,
+          "sha512": "b2df5cc97a056a43f0d9aa69a458a63cec4d41f2c4900a8f7aca407f82f3e9948f2982bc5fe49bbc05d654cdee3a4e5617b567b257b0c60ede7b5439e501ad63",
+          "sha256": "4c7f53653c1ed468927cd3a04426d51d8753ec4ee2c24b24ebbdd6e84d894681",
+          "sha1": "367e7813c0feb0307ed8d48abd6c4fa884210e90",
+          "md5": "95150e760fc0f458f08c0f668277e5f5"
         }
       ]
     },
@@ -62,13 +62,13 @@
       ],
       "files": [
         {
-          "name": "libdovi-android-0.1.1-thor.aar",
-          "url": "libdovi-android-0.1.1-thor.aar",
-          "size": 1153850,
-          "sha512": "897f3301f679c5c4dc74e4e71a9f2f092dd31d0fe055eece9a640d2ebe0f85db5094b82d20f1b3f80ca4544ab279731eed11ae421da1fabc5a8bbc60009a4214",
-          "sha256": "a0e632b899a429d6f71ea3f05edb9bb6045c2ba5784ff4db56903c96dc00eb85",
-          "sha1": "6778411f1d7887231225268718b497f40e310cb4",
-          "md5": "67967d291b00e7ad5f296c54a70d9721"
+          "name": "libdovi-android-0.1.1-thor.9c1340cf026e.aar",
+          "url": "libdovi-android-0.1.1-thor.9c1340cf026e.aar",
+          "size": 1149781,
+          "sha512": "b2df5cc97a056a43f0d9aa69a458a63cec4d41f2c4900a8f7aca407f82f3e9948f2982bc5fe49bbc05d654cdee3a4e5617b567b257b0c60ede7b5439e501ad63",
+          "sha256": "4c7f53653c1ed468927cd3a04426d51d8753ec4ee2c24b24ebbdd6e84d894681",
+          "sha1": "367e7813c0feb0307ed8d48abd6c4fa884210e90",
+          "md5": "95150e760fc0f458f08c0f668277e5f5"
         }
       ]
     }

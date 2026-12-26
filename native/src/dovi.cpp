@@ -851,7 +851,7 @@ dovi_status dovi_transform_sample_alloc(
 			return DOVI_INTERNAL_ERROR;
 		}
 		auto* data = static_cast<uint8_t*>(
-			std::calloc(1, transformed.size + DOVI_OUTPUT_PADDING_SIZE));
+			std::malloc(transformed.size + DOVI_OUTPUT_PADDING_SIZE));
 		if (data == nullptr) return DOVI_INTERNAL_ERROR;
 		uint64_t output_size = transformed.size;
 		status = write_output(transformed, data, &output_size);
@@ -859,6 +859,8 @@ dovi_status dovi_transform_sample_alloc(
 			std::free(data);
 			return status;
 		}
+		// write_output fills the payload. Only the decoder padding needs zeroing.
+		std::memset(data + output_size, 0, DOVI_OUTPUT_PADDING_SIZE);
 		output->data = data;
 		output->size = output_size;
 		if (info != nullptr) *info = result_info;

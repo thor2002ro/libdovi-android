@@ -31,9 +31,10 @@ SDK under `OUTPUT` using the parent Jellyfin Android TV Gradle wrapper.
 
 Native files are generated under `OUTPUT/native/<abi>`. Running
 `publishLocalArtifacts` publishes
-`io.github.thor2002ro:libdovi-android:<VERSION_NAME>` under `OUTPUT/maven` and
+`io.github.thor2002ro:libdovi-android:<VERSION_NAME>.<12-character upstream SHA>` under `OUTPUT/maven` and
 copies the JNI library, public header, and pkg-config file into
-`OUTPUT/sdk/<abi>`. Generated archives and SDK output are not committed.
+`OUTPUT/sdk/<abi>`. The WSL rebuild replaces the previous Maven version
+only after validating the new AAR against the native and SDK libraries for all four ABIs.
 The stable public C contract is installed as `include/dovi.h`; upstream
 libdovi numeric conversion modes are not exposed through that contract.
 

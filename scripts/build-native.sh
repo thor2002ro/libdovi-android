@@ -49,6 +49,7 @@ esac
 dovi_tool="$source_root/dovi_tool"
 git clone --depth 1 --branch main https://github.com/quietvoid/dovi_tool.git "$dovi_tool"
 source_sha="$(git -C "$dovi_tool" rev-parse HEAD)"
+package_version="$package_version.${source_sha:0:12}"
 
 for patch in "$patch_root"/*.patch; do
     normalized_patch="$source_root/$(basename "$patch")"

@@ -7,8 +7,17 @@ android_ndk_version="$(sed -n 's/^androidNdkVersion=//p' "$repo/gradle.propertie
 package_version="$(sed -n 's/^VERSION_NAME=//p' "$repo/gradle.properties" | head -n 1 | tr -d '\r')"
 download_root=""
 gradle_launcher=""
+stage=""
+module="io/github/thor2002ro/libdovi-android"
+destination="$repo/OUTPUT/maven/$module"
 
 cleanup() {
+    if [[ "$stage" == "$repo"/OUTPUT/.libdovi.* ]]; then
+        if [[ -d "$stage/previous" && ! -e "$destination" ]]; then
+            mv -- "$stage/previous" "$destination" || return 1
+        fi
+        rm -rf -- "$stage"
+    fi
     if [[ -n "$download_root" ]]; then
         case "$download_root" in
             /tmp/libdovi-android-sdk.*|"${TMPDIR:-/tmp}"/libdovi-android-sdk.*)
@@ -24,7 +33,9 @@ cleanup() {
         esac
     fi
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 [[ -n "$android_ndk_version" ]] || {
     echo "androidNdkVersion is missing from $repo/gradle.properties" >&2
@@ -102,6 +113,11 @@ install_missing_tools() {
 }
 
 install_rust() {
+    if ! command -v rustup >/dev/null 2>&1 && [[ -f "$HOME/.cargo/env" ]]; then
+        # Noninteractive WSL shells skip the login profile.
+        # shellcheck disable=SC1091
+        source "$HOME/.cargo/env"
+    fi
     if ! command -v rustup >/dev/null 2>&1; then
         echo "Installing Rust with rustup."
         curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs |
@@ -180,11 +196,9 @@ install_android_sdk() {
 }
 
 validate_outputs() {
-    local aar
-    aar="$(find "$repo/OUTPUT/maven" -type f -name 'libdovi-android-*.aar' -printf '%T@ %p\n' |
-        sort -nr | head -n 1 | cut -d' ' -f2-)"
-    [[ -n "$aar" ]] || {
-        echo "Missing published libdovi AAR under $repo/OUTPUT/maven" >&2
+    local aar="$stage/maven/$module/$package_version/libdovi-android-$package_version.aar"
+    [[ -s "$aar" ]] || {
+        echo "Missing published libdovi AAR: $aar" >&2
         exit 1
     }
 
@@ -215,8 +229,8 @@ validate_outputs() {
             echo "Unexpected pkg-config Version for $abi: $pkg_config_version" >&2
             exit 1
         }
-        [[ -s "$repo/OUTPUT/native/$abi/UPSTREAM_SHA" ]] || {
-            echo "Missing upstream SHA: $repo/OUTPUT/native/$abi/UPSTREAM_SHA" >&2
+        [[ "$(<"$repo/OUTPUT/native/$abi/UPSTREAM_SHA")" == "$source_sha" ]] || {
+            echo "Missing or inconsistent upstream SHA: $repo/OUTPUT/native/$abi/UPSTREAM_SHA" >&2
             exit 1
         }
 
@@ -260,6 +274,10 @@ install_rust
 install_android_sdk
 
 "$repo/scripts/build-native.sh"
+source_sha="$(<"$repo/OUTPUT/native/arm64-v8a/UPSTREAM_SHA")"
+[[ "$source_sha" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid upstream SHA" >&2; exit 1; }
+package_version="$package_version.${source_sha:0:12}"
+stage="$(mktemp -d "$repo/OUTPUT/.libdovi.XXXXXXXX")"
 
 [[ -f "$gradle_root/gradlew" ]] || {
     echo "Missing parent Gradle wrapper: $gradle_root/gradlew" >&2
@@ -272,7 +290,14 @@ chmod +x "$gradle_launcher"
     --no-daemon \
     --max-workers=1 \
     -p "$repo" \
+    "-PlibdoviMavenDir=$stage/maven" \
     publishLocalArtifacts
 
 validate_outputs
-echo "Saved libdovi AAR, Maven repository, and native SDK under $repo/OUTPUT"
+# Replace only this module, including its generated Maven metadata.
+mkdir -p "$(dirname "$destination")"
+if [[ -d "$destination" ]]; then
+    mv -- "$destination" "$stage/previous"
+fi
+mv -- "$stage/maven/$module" "$destination"
+echo "Saved libdovi $package_version AAR, Maven repository, and native SDK under $repo/OUTPUT"

@@ -6,7 +6,10 @@ plugins {
 }
 
 group = "io.github.thor2002ro"
-version = providers.gradleProperty("VERSION_NAME").get()
+val sourceRevision = providers.fileContents(
+    rootProject.layout.projectDirectory.file("OUTPUT/native/arm64-v8a/UPSTREAM_SHA")
+).asText.map { "." + it.trim().take(12) }.orElse("")
+version = providers.gradleProperty("VERSION_NAME").get() + sourceRevision.get()
 
 val supportedAbis = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 val nativeOutput = rootProject.layout.projectDirectory.dir("OUTPUT/native")
@@ -48,7 +51,7 @@ publishing {
     repositories {
         maven {
             name = "output"
-            url = rootProject.layout.projectDirectory.dir("OUTPUT/maven").asFile.toURI()
+            url = rootProject.layout.projectDirectory.dir(providers.gradleProperty("libdoviMavenDir").getOrElse("OUTPUT/maven")).asFile.toURI()
         }
     }
 }

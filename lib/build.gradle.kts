@@ -17,7 +17,9 @@ val sdkOutput = rootProject.layout.projectDirectory.dir("OUTPUT/sdk")
 
 android {
     namespace = "io.github.thor2002ro.libdovi"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 24

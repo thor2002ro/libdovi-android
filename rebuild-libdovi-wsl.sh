@@ -157,7 +157,7 @@ install_android_sdk() {
     local sdk_root="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-$HOME/android-sdk}}"
     local sdkmanager="$sdk_root/cmdline-tools/latest/bin/sdkmanager"
     local packages=(
-        "platforms;android-36"
+        "platforms;android-37.1"
         "build-tools;36.0.0"
         "ndk;$android_ndk_version"
     )
